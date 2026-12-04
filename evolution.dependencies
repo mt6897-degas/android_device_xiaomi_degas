@@ -1,9 +1,15 @@
 [
   {
     "remote": "github",
-    "repository": "degas-developers/android_device_xiaomi_degas-kernel",
+    "repository": "saintysai/android_device_xiaomi_degas-kernel",
     "target_path": "device/xiaomi/degas-kernel",
-    "branch": "lineage-23.2"
+    "branch": "lineage-24.0"
+  },
+  {
+    "remote": "github",
+    "repository": "saintysai/android_vendor_xiaomi_degas",
+    "target_path": "vendor/xiaomi/degas",
+    "branch": "lineage-24.0"
   },
   {
     "remote": "evo-devices",
@@ -21,6 +27,6 @@
     "remote": "github",
     "repository": "LineageOS/android_device_mediatek_sepolicy_vndr",
     "target_path": "device/mediatek/sepolicy_vndr",
-    "branch": "lineage-23.2"
+    "branch": "lineage-24.0"
   }
 ]
