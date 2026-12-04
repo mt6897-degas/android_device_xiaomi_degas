@@ -4,11 +4,21 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <!-- Mirror corner content padding directly in SystemUI so ROM product SystemUI overlays
+         cannot bypass @*android:dimen/rounded_corner_content_padding. -->
+    <dimen name="rounded_corner_content_padding">69px</dimen>
+
+    <!-- Top padding for the status bar. -->
     <dimen name="status_bar_padding_top">14px</dimen>
 
-    <dimen name="keyguard_indication_margin_bottom">8dp</dimen>
+    <!-- Keep bottom indication safely below degas's low FOD (y=2549/2712) while leaving
+         headroom above the bottom edge at peak downward AOD burn-in shift (14dp - 8dp = 6dp). -->
+    <dimen name="keyguard_indication_margin_bottom">14dp</dimen>
+    <dimen name="default_burn_in_prevention_offset">8dp</dimen>
 
+    <!-- Center Y coordinate of the physical power button on the 2712px-tall display. -->
     <dimen name="physical_power_button_center_screen_location_y">1175px</dimen>
 
+    <!-- Exact physical pixel pitch verified from n12a panel ext_params: 69540 um / 1220 px = 57.0 um/px. -->
     <item name="pixel_pitch" format="float" type="dimen">57.0</item>
 </resources>

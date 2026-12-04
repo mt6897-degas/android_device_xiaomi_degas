@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Enable native LineageOS/AOSP Dialer call recording using AUDIO_DEVICE_IN_VOICE_CALL
+         (source 4 = VOICE_CALL uplink + downlink, verified in audio_policy_configuration.xml). -->
+    <bool name="call_recording_enabled">true</bool>
+    <integer name="call_recording_audio_source">4</integer>
+</resources>

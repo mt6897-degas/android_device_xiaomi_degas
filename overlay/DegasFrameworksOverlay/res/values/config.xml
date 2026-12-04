@@ -4,45 +4,67 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <!-- Enables haptic feedback when the text insertion/selection handle is moved. -->
     <bool name="config_enableHapticTextHandle">true</bool>
 
+    <!-- Enable software automatic brightness. -->
     <bool name="config_automatic_brightness_available">true</bool>
 
+    <!-- Fast/slow brightness animation ramp rates on AOSP 0..255 scale
+         (paired with 0.415903 / 0.2409 float rates in display_id_4627039422300187648.xml). -->
     <integer name="config_brightness_ramp_rate_fast">106</integer>
-
     <integer name="config_brightness_ramp_rate_slow">61</integer>
 
+    <!-- Wake screen when unplugging power/USB. -->
     <bool name="config_unplugTurnsOnScreen">true</bool>
 
+    <!-- Indicate available ColorDisplayManager.COLOR_MODE_xxx. -->
     <integer-array name="config_availableColorModes">
-        <item>257</item>        <item>258</item>        <item>256</item>        <item>269</item>        <item>268</item>        <item>267</item>    </integer-array>
+        <item>257</item> <!-- standard -->
+        <item>258</item> <!-- vivid -->
+        <item>256</item> <!-- saturated -->
+        <item>269</item> <!-- expert original -->
+        <item>268</item> <!-- expert P3 -->
+        <item>267</item> <!-- expert sRGB -->
+    </integer-array>
 
+    <!-- Allow device suspend when screen is off due to the proximity sensor. -->
     <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
 
+    <!-- Shutdown if battery temperature exceeds (this value * 0.1) Celsius. -->
     <integer name="config_shutdownBatteryTemperature">580</integer>
 
+    <!-- Minimum, maximum, default, and dim screen brightness settings (float 0.0..1.0). -->
     <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.000854597</item>
-
     <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
-
     <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.07496032</item>
+    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.000854597</item>
 
+    <!-- Screen brightness used while dozing.
+         Float counterpart (5/255 = 0.019607844, DBV ~336) stays inside the first LHBM bucket
+         (15..1308) so MI_DISP_IOCTL_SET_LOCAL_HBM succeeds during AOD unlock and the 4 s
+         ENTER_DOZE_DELAY transition window does not flash black. -->
     <integer name="config_screenBrightnessDoze">5</integer>
-
     <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.019607844</item>
 
+    <!-- Doze / Always-On Display backed by n12a DDIC AOD mode (ro.vendor.mtk_aod_support=1). -->
     <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
     <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
 
+    <!-- UDFPS long-press and double-tap wake-up sensors while dozing.
+         Served by sensors/UdfpsSensorSubHal.cpp (ONE_SHOT_MODE | WAKE_UP) reading touch evdev
+         directly, because degas processes touch in userspace (THP) rather than SCP. -->
     <string name="config_dozeUdfpsLongPressSensorType" translatable="false">org.degas.sensor.udfps_long_press</string>
+    <string name="config_dozeDoubleTapSensorType" translatable="false">org.degas.sensor.double_tap</string>
 
+    <!-- Light sensor debounce in milliseconds for brightening and darkening. -->
     <integer name="config_autoBrightnessBrighteningLightDebounce">1000</integer>
     <integer name="config_autoBrightnessDarkeningLightDebounce">1000</integer>
 
+    <!-- Maximum gamma adjustment range for user adaptive brightness slider learning. -->
     <fraction name="config_autoBrightnessAdjustmentMaxGamma">300%</fraction>
 
-    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.000854597</item>
-
+    <!-- Ambient lux control points (N = 128) paired with config_autoBrightnessDisplayValuesNits (N + 1 = 129). -->
     <integer-array name="config_autoBrightnessLevels">
         <item>1</item>
         <item>2</item>
@@ -174,6 +196,9 @@
         <item>100000</item>
     </integer-array>
 
+    <!-- Target display luminance in nits (N + 1 = 129 entries) ramping up to 1600.0 nit HBM
+         matching display_id_4627039422300187648.xml. Legacy config_autoBrightnessLcdBacklightValues
+         is deliberately omitted so DisplayDeviceConfig uses physical nits mapping exclusively. -->
     <array name="config_autoBrightnessDisplayValuesNits">
         <item>3.5</item>
         <item>7.7</item>
@@ -306,6 +331,8 @@
         <item>1600.0</item>
     </array>
 
+    <!-- Ambient lux hysteresis levels (N = 7) and AOSP tenths-of-a-percent hysteresis
+         constraints (N + 1 = 8; divided by 1000.0f by HysteresisLevels). -->
     <integer-array name="config_ambientThresholdLevels">
         <item>2</item>
         <item>10</item>
@@ -316,26 +343,28 @@
         <item>4000</item>
     </integer-array>
 
+    <!-- Brightening hysteresis: 40% below 2 lux tapering to 20% at >= 100 lux. -->
     <integer-array name="config_ambientBrighteningThresholds">
-        <item>2</item>
-        <item>6</item>
-        <item>10</item>
-        <item>30</item>
-        <item>100</item>
         <item>400</item>
-        <item>600</item>
-        <item>1000</item>
+        <item>300</item>
+        <item>250</item>
+        <item>200</item>
+        <item>200</item>
+        <item>200</item>
+        <item>200</item>
+        <item>200</item>
     </integer-array>
 
+    <!-- Darkening hysteresis: 60% below 2 lux tapering to 40% at >= 100 lux. -->
     <integer-array name="config_ambientDarkeningThresholds">
-        <item>800</item>
-        <item>800</item>
+        <item>600</item>
         <item>500</item>
-        <item>500</item>
-        <item>500</item>
-        <item>500</item>
-        <item>500</item>
-        <item>500</item>
+        <item>450</item>
+        <item>400</item>
+        <item>400</item>
+        <item>400</item>
+        <item>400</item>
+        <item>400</item>
     </integer-array>
 
     <integer-array name="config_screenBrighteningThresholds">
@@ -346,47 +375,68 @@
         <item>0</item>
     </integer-array>
 
+    <!-- Software navigation bar. -->
     <bool name="config_showNavigationBar">true</bool>
 
+    <!-- Ambient display / Doze behavior. -->
     <bool name="config_dozePulsePickup">true</bool>
-
     <bool name="config_dozeAlwaysOnEnabled">false</bool>
-
     <bool name="config_dozeSupportsAodWallpaper">true</bool>
 
+    <!-- Decouple autosuspend and interactive mode from display state for Doze/AOD power savings. -->
     <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">true</bool>
-
     <bool name="config_powerDecoupleInteractiveModeFromDisplay">true</bool>
 
+    <!-- Wi-Fi Display (Miracast). -->
     <bool name="config_enableWifiDisplay">true</bool>
 
+    <!-- Use Linux /dev/input/event subsystem for audio jack switch detection. -->
     <bool name="config_useDevInputEventForAudioJack">true</bool>
 
-    <integer name="config_num_physical_slots">2</integer>
+    <!-- Telephony: 5G SA/NSA, device IMS capabilities, DSDS slots, hot-swap, and eUICC/MEP. -->
+    <bool name="config_telephony5gStandalone">true</bool>
+    <bool name="config_telephony5gNonStandalone">true</bool>
+    <bool name="config_device_volte_available">true</bool>
+    <bool name="config_device_vt_available">true</bool>
+    <bool name="config_device_wfc_ims_available">true</bool>
+    <bool name="config_allow_ussd_over_ims">true</bool>
 
+    <integer name="config_num_physical_slots">2</integer>
+    <bool name="config_hotswapCapable">true</bool>
+
+    <!-- eUICC (eSIM) slot & device capabilities (from stock HyperOS OS3.0.306.0). -->
+    <string-array name="config_telephonyEuiccDeviceCapabilities" translatable="false">
+        <item>gsm,9</item>
+        <item>utran,9</item>
+        <item>eutran,15</item>
+        <item>nrepc,16</item>
+        <item>nr5gc,16</item>
+        <item>eutran5gc,16</item>
+    </string-array>
+    <integer-array name="non_removable_euicc_slots">
+        <item>1</item>
+    </integer-array>
+
+    <!-- OLED burn-in protection in ambient mode. -->
     <bool name="config_enableBurnInProtection">true</bool>
 
+    <!-- Display geometry: 1220x2712 native panel, 105px corner radius, 138px top-center cutout. -->
     <string name="config_mainBuiltInDisplayCutout" translatable="false">M 0,0 H -30 V 138 H 30 V 0 H 0 Z</string>
-
-    <bool name="config_zramWriteback">true</bool>
-
-    <integer name="config_defaultRefreshRate">0</integer>
-
-    <integer name="config_defaultPeakRefreshRate">144</integer>
-
-    <integer name="config_udfpsRefreshRate">120</integer>
-
-    <bool name="config_supportDoubleTapWake">true</bool>
-
-    <bool name="config_enableWcgMode">true</bool>
-
     <string name="config_mainDisplayShape" translatable="false">M105 0h1010s105 0 105 105v2502s0 105 -105 105h-1010s-105 0 -105 -105v-2502s0 -105 105 -105</string>
 
+    <!-- Refresh rate: 4 discrete LTPS modes (60/90/120/144 Hz), peak 144 Hz. -->
+    <integer name="config_defaultRefreshRate">0</integer>
+    <integer name="config_defaultPeakRefreshRate">144</integer>
+
+    <!-- Double-tap to wake handled by touch IC (KEY_WAKEUP) armed via ITouchFeature. -->
+    <bool name="config_supportDoubleTapWake">true</bool>
+
+    <!-- Wide color gamut composition support. -->
+    <bool name="config_enableWcgMode">true</bool>
+
+    <!-- Screen Attention (Adaptive Sleep). -->
     <bool name="config_adaptive_sleep_available">true</bool>
 
-    <bool name="config_screen_off_udfps_enabled">true</bool>
-
-    <bool name="config_screen_off_udfps_default_on">true</bool>
-
+    <!-- Spatial audio head tracking enabled by default on newly connected devices. -->
     <bool name="config_spatial_audio_head_tracking_enabled_default">true</bool>
 </resources>

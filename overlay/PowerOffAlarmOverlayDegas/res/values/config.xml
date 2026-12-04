@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- MT6685 PMIC RTC (rtc-mt6685.ko) uses the modern MediaTek userspace rtc power-off alarm driver. -->
+    <string name="config_powerOffAlarmDrivers" translatable="false">rtc</string>
+</resources>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- MT6897 gen4m firmware/driver rejects supplicant-side SAE upgrade on transition APs
+         (Break by AuthKey=0xfac08); keep WPA2/WPA3 transition APs on WPA2-PSK. -->
+    <bool name="config_wifiSaeUpgradeEnabled">false</bool>
+    <bool name="config_wifiSaeUpgradeOffloadEnabled">false</bool>
+
+    <!-- Wi-Fi 6E (2.4 / 5 / 6 GHz) & IEEE 802.11ax capabilities (wlan_drv_gen4m_6897.ko). -->
+    <bool translatable="false" name="config_wifi5ghzSupport">true</bool>
+    <bool translatable="false" name="config_wifi6ghzSupport">true</bool>
+    <bool translatable="false" name="config_wifi11axSupportOverride">true</bool>
+    <bool translatable="false" name="config_wifiSaeH2eSupported">true</bool>
+    <bool translatable="false" name="config_wifiDppAkmSupported">true</bool>
+    <bool translatable="false" name="config_wifiNetworkCentricQosPolicyFeatureEnabled">true</bool>
+
+    <!-- Bridged Dual-Band SoftAP, 6 GHz / 802.11ax / 802.11ac / SAE SoftAP, and ACS. -->
+    <bool translatable="false" name="config_wifiBridgedSoftApSupported">true</bool>
+    <bool translatable="false" name="config_wifiSoftapAutoUpgradeToBridgedConfigWhenSupported">false</bool>
+    <bool translatable="false" name="config_wifiSoftapAutoAppendLowerBandsToBandConfigurationEnabled">false</bool>
+    <bool translatable="false" name="config_wifiSoftap6ghzSupported">true</bool>
+    <bool translatable="false" name="config_wifiSoftapIeee80211axSupported">true</bool>
+    <bool translatable="false" name="config_wifi_softap_ieee80211ac_supported">true</bool>
+    <bool translatable="false" name="config_wifi_softap_sae_supported">true</bool>
+    <bool translatable="false" name="config_wifi_softap_acs_supported">true</bool>
+
+    <!-- Dual-STA concurrency matching WIFI_HAL_INTERFACE_COMBINATIONS ({{{STA}, 2}}). -->
+    <bool translatable="false" name="config_wifiMultiStaLocalOnlyConcurrencyEnabled">true</bool>
+    <bool translatable="false" name="config_wifiMultiStaRestrictedConcurrencyEnabled">true</bool>
+    <bool translatable="false" name="config_wifiMultiStaMultiInternetConcurrencyEnabled">true</bool>
+
+    <!-- 802.11r Fast BSS Transition, background scanning, and MAC randomization. -->
+    <bool translatable="false" name="config_wifi_fast_bss_transition_enabled">true</bool>
+    <bool translatable="false" name="config_wifi_background_scan_support">true</bool>
+    <bool translatable="false" name="config_wifi_connected_mac_randomization_supported">true</bool>
+    <bool translatable="false" name="config_wifi_p2p_mac_randomization_supported">true</bool>
+
+    <!-- Allowed SoftAP primary channel lists (2.4 GHz, 5 GHz primary 20 MHz, 6 GHz PSC). -->
+    <string translatable="false" name="config_wifiSoftap2gChannelList">1-13</string>
+    <string translatable="false" name="config_wifiSoftap5gChannelList">36,40,44,48,149,153,157,161,165</string>
+    <string translatable="false" name="config_wifiSoftap6gChannelList">5,21,37,53,69,85,101,117,133,149,165,181,197,213,229</string>
+
+    <!-- Stock HyperOS OS3.0.306 Wi-Fi power, stability, and 16 MB TCP buffer tuning. -->
+    <bool name="config_wifiEnableApfOnNonPrimarySta">true</bool>
+    <bool name="config_wifiDisableUnwantedNetworkOnLowRssi">true</bool>
+    <integer name="config_wifiPnoScanIntervalMultiplier">6</integer>
+    <integer name="config_disconnectedP2pIfaceLowPriorityTimeoutMs">0</integer>
+    <integer name="config_wifiDisableReasonAssociationRejectionThreshold">5</integer>
+    <integer name="config_wifiDisableReasonAuthenticationFailureThreshold">5</integer>
+    <string name="config_wifi_tcp_buffers" translatable="false">524288,1048576,16777216,262144,524288,16777216</string>
+</resources>

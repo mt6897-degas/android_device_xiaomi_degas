@@ -251,13 +251,26 @@ PRODUCT_PACKAGES += \
     DegasFrameworksOverlay \
     DegasSettingsOverlay \
     DegasSystemUIOverlay \
-    DegasWifiOverlay
+    DegasWifiOverlay \
+    SettingsProviderOverlayDegas \
+    TelephonyResOverlayDegas \
+    TetheringResOverlayDegas
 
+ifneq ($(wildcard packages/apps/Aperture/Android.bp),)
 PRODUCT_PACKAGES += \
     LineageApertureOverlayDegas
+endif
 
+ifneq ($(wildcard packages/apps/Dialer/Android.bp),)
 PRODUCT_PACKAGES += \
-    NcmTetheringOverlay
+    LineageDialerDegas
+endif
+
+ifneq ($(wildcard hardware/xiaomi/PowerOffAlarm/Android.bp),)
+PRODUCT_PACKAGES += \
+    PowerOffAlarm \
+    PowerOffAlarmOverlayDegas
+endif
 
 # Partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true

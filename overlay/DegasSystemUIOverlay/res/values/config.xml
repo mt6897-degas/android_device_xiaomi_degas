@@ -4,9 +4,17 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <!-- Vibrate on notification shelf icon animation. -->
     <bool name="config_vibrateOnIconAnimation">true</bool>
 
+    <!-- Preferred max refresh rate on keyguard. -->
     <integer name="config_keyguardMaxRefreshRate">60</integer>
 
+    <!-- Display supports Display.STATE_DOZE so AOD enters DDIC panel_doze_enable mode. -->
     <bool name="doze_display_state_supported">true</bool>
+
+    <!-- Both n12a panel drivers implement panel_doze_suspend; allow Display.STATE_DOZE_SUSPEND
+         so AOD holds its image without continuous GPU/HWC composition (paired with AodService
+         state-transition tracking and SF/Scheduler !isRefreshable() guards). -->
+    <bool name="doze_suspend_display_state_supported">true</bool>
 </resources>
