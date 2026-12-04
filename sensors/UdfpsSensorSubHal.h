@@ -9,6 +9,8 @@
 #include <V2_0/SubHal.h>
 
 #include <atomic>
+#include <cstdint>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -19,8 +21,13 @@ namespace sensors {
 namespace V2_0 {
 namespace subhal {
 namespace implementation {
+
 using ::android::sp;
 using ::android::hardware::Return;
+using ::android::hardware::Void;
+using ::android::hardware::hidl_handle;
+using ::android::hardware::hidl_string;
+using ::android::hardware::hidl_vec;
 using ::android::hardware::sensors::V1_0::Event;
 using ::android::hardware::sensors::V1_0::OperationMode;
 using ::android::hardware::sensors::V1_0::RateLevel;
@@ -53,30 +60,43 @@ class UdfpsSensorSubHal : public ISensorsSubHal {
     Return<Result> initialize(const sp<IHalProxyCallback>& halProxyCallback) override;
 
   private:
+    struct ReaderState {
+        std::atomic<bool> stop{false};
+    };
 
     static int openTouchDevice();
 
-    bool startReader();
-    void stopReader();
-    void readerLoop(int inputFd, int wakeupFd);
+    // Caller must hold mThreadMutex (and must not hold mArmedMutex).
+    bool startReaderLocked();
+    void stopReaderLocked();
+
+    void readerLoop(int inputFd, int wakeupFd, std::shared_ptr<ReaderState> state);
     void reportPress();
+    void reportDoubleTap();
 
     SensorInfo mSensorInfo{};
+    SensorInfo mDoubleTapSensorInfo{};
 
-    std::atomic<bool> mArmed{false};
-
+    // Lock order: mThreadMutex -> mArmedMutex (leaf); mCallbackMutex (leaf).
+    // readerLoop() never acquires mThreadMutex, so joining under mThreadMutex is acyclic.
     std::mutex mThreadMutex;
     std::thread mThread;
-    std::atomic<bool> mStop{false};
-    std::atomic<bool> mRunning{false};
+    std::shared_ptr<ReaderState> mReaderState;
     int mWakeupFd{-1};
+
+    std::mutex mArmedMutex;
+    bool mArmed{false};
+    bool mDoubleTapArmed{false};
+    bool mReaderAlive{false};
+    std::atomic<uint32_t> mDoubleTapResetGen{0};
 
     std::mutex mCallbackMutex;
     sp<IHalProxyCallback> mCallback;
 };
-}
-}
-}
-}
-}
-}
+
+}  // namespace implementation
+}  // namespace subhal
+}  // namespace V2_0
+}  // namespace sensors
+}  // namespace hardware
+}  // namespace android
