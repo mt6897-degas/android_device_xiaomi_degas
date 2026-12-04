@@ -1,4 +1,6 @@
-# Pinned firmware from degas_global-user 16 BP2A.250605.031.A3 OS3.0.4.0.WNEMIXM release-keys
+# Pinned non-bootloader firmware from degas_global-user 16 BP2A.250605.031.A3 OS3.0.4.0.WNEMIXM release-keys
+# Bootloader/splash images (preloader_raw.img, lk.img, logo.img) are intentionally
+# excluded to eliminate MT6897 BROM/ARB OTA hard-brick risk.
 
 apusys.img;AB|6a1b201069081b6204b4ec5a2e6144b9514aaadf
 audio_dsp.img;AB|ee6eea69f3d2519e2e2a308b2bceb405d3575698
@@ -9,14 +11,11 @@ connsys_wifi.img;AB|a553dd87e55382cabc6b6bef818d8855bc613e26
 dpm.img;AB|856f88033de3ea143ba70856a840259f806377be
 gpueb.img;AB|72dfea9b4c9907d3d84288194d790d9eb17de33d
 gz.img;AB|93582e74f6965e7f31d25604b9159ba4dc52aa79
-logo.img|d0cb0ce3d66c1f56ba7ded0fcfe24c69da4d3d62
-lk.img;AB|1b13e2376763e6c3b4f985da89b6f388251f7b21
 mcf_ota.img;AB|0c51eaa7a3a9a6f1571d76b4fe6248de6c8e7ecb
 mcupm.img;AB|03f533ee8f89fc063e63710ed503c774582f3b60
 modem.img;AB|458731177fd552dc4b969219202da758f5886b66
 mvpu_algo.img;AB|eebb561768c179a5ac52224cd2f060cfdb48b1fe
 pi_img.img;AB|9f6db46a5d582bdfdf4c0700f4c2e77500f87e92
-preloader_raw.img;AB|3e9f887bd5c35ea7a932c573f789641ba3774c4d
 scp.img;AB|d8983a4df71663e5c4a559e47b62ddabbe200429
 spmfw.img;AB|22ed3c49e06014b49fb01c4da9caa1b44a1b9c35
 sspm.img;AB|39cfcfcd926bbd6d9f611eb4d2de61427f35176e
