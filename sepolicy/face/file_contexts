@@ -1,0 +1,2 @@
+# Face Unlock (Xiaomi mifaced hardware HAL)
+/(vendor|system/vendor|odm|vendor/odm)/bin/hw/mifaced                                                    u:object_r:hal_face_default_exec:s0
