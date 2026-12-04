@@ -1,1 +1,2 @@
+# The thermal HAL watches the gpu1 zone and reads Mali devfreq state.
 r_dir_file(hal_thermal_default, sysfs_gpu)

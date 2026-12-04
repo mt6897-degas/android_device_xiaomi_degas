@@ -1,0 +1,3 @@
+# eSE1 (vendor.xiaomi.hardware.secure_element-service via libmigpese@2.0)
+# invokes IMTService/default over AIDL binder.
+hal_client_domain(hal_secure_element_default, hal_mtdservice)
