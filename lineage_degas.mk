@@ -7,17 +7,16 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
+# Product toggles required before inheriting device.mk (GMS VABC + Xiaomi hardware Face HAL).
+WITH_GMS := true
+TARGET_PROVIDES_FACE_UNLOCK_HAL := true
+
 # Inherit from device makefile.
 $(call inherit-product, device/xiaomi/degas/device.mk)
 
 # Inherit some common Evolution X / LineageOS stuff.
-TARGET_DISABLE_EPPE := true
 EVO_BUILD_TYPE := Unofficial
-# degas ships Xiaomi's hardware Face Unlock HAL (libmiface + android.hardware.biometrics.face v3).
-# Without this flag Evolution X installs its software FaceUnlock app and a duplicate permission XML.
-TARGET_PROVIDES_FACE_UNLOCK_HAL := true
 TARGET_USES_PICO_GAPPS := true
-SURFACE_FLINGER_BOOST := true
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 PRODUCT_BRAND := Xiaomi
@@ -31,5 +30,4 @@ PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc="missi-user 16 BP2A.250605.031.A3 OS3.0.306.0.WNEEUXM release-keys" \
-    BuildFingerprint=Xiaomi/degas_eea/degas:16/BP2A.250605.031.A3/OS3.0.306.0.WNEEUXM:user/release-keys \
     DeviceProduct=degas_eea
