@@ -1,1 +1,7 @@
-/dev/block/zram0	none	swap	defaults	zramsize=50%
+# AxionOS 2.9 RAM Plus harmony:
+# - Omit ZRAM backing-device writeback so ZRAM never competes with /data/system/axion_ram_plus/swapfile
+#   or distorts ram_plus_lmkd_hooks swap accounting.
+# - Use AOSP libfstab swapprio=32758 (column 5 fs_mgr_flags; max SWAP_FLAG_PRIO_MASK=32767) so
+#   /dev/block/zram0 deterministically outranks ax_ram_plus_setup's swapon(..., 0) (-2) swapfile.
+#   (Paired with swapon_all running in `on boot` in init.cgroup.rc before sys.boot_completed=1.)
+/dev/block/zram0	none	swap	defaults	zramsize=50%,swapprio=32758

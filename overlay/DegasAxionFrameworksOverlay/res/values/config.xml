@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-FileCopyrightText: AxionOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- AxionOS OLED Smart Pixels support + mandatory UDFPS protection so Smart Pixels
+         cannot dim optical LHBM illumination over the under-display fingerprint sensor. -->
+    <bool name="config_supportSmartPixels">true</bool>
+    <bool name="config_disableSmartPixelsOnUDFPS">true</bool>
+
+    <!-- AxionOS / LineageOS framework key enabling Screen-Off UDFPS Settings toggle & behavior
+         (replaces unmapped AOSP/Pixel config_screen_off_udfps_enabled on AxionOS 2.9). -->
+    <bool name="config_supportScreenOffUdfps">true</bool>
+
+    <!-- Intentionally OMITTED on official AxionOS 2.9:
+         - config_udfpsRefreshRate: out-of-tree symbol until upstream AxionAOSP/frameworks_base PR merges.
+         - config_zramWriteback: disabled per Ruling 7 to avoid fighting Axion RAM Plus (ax_ram_plus_setup)
+           on a kernel without CONFIG_ZRAM_WRITEBACK. -->
+</resources>

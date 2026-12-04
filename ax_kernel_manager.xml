@@ -2,12 +2,16 @@
 <!--
      SPDX-FileCopyrightText: AxionOS
      SPDX-License-Identifier: Apache-2.0
+
+     Xiaomi 14T (degas) — MediaTek Dimensity 8300-Ultra (mt6897)
+     Note: Mali-G615 mtk_devfreq_governor_dummy applies maxNode via
+     gpufreq_set_limit(LIMIT_THERMAL_AP); minNode is kept for schema
+     compatibility (kernel governor passes GPUPPM_KEEP_IDX on floor).
 -->
 <kernel-manager>
     <cpu
         id="little"
         group="Little CPU"
-        cpuIds="0-3"
         minId="axion_min_freq"
         maxId="axion_max_freq"
         governorId="little_cpu_governor"
@@ -20,7 +24,6 @@
     <cpu
         id="mid"
         group="Mid CPU"
-        cpuIds="4-6"
         minId="axion_min_freq_big"
         maxId="axion_max_freq_big"
         governorId="mid_cpu_governor"
@@ -32,8 +35,7 @@
 
     <cpu
         id="big"
-        group="Prime CPU"
-        cpuIds="7"
+        group="Big CPU"
         minId="axion_min_freq_prime"
         maxId="axion_max_freq_prime"
         governorId="big_cpu_governor"

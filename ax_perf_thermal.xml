@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: AxionOS
-     SPDX-License-Identifier: Apache-2.0
+  SPDX-FileCopyrightText: AxionOS
+  SPDX-License-Identifier: Apache-2.0
 
-     Performance/Thermal configuration - MediaTek Dimensity 8300-Ultra (mt6897)
-     Target Device: Xiaomi 14T (degas)
+  Performance/Thermal configuration - MediaTek Dimensity 8300-Ultra (mt6897)
+  Target Device: Xiaomi 14T (degas)
+
+  CPU OPP (MHz, verified against mt6897.dts):
+  - Little (policy0, 4x Cortex-A510): 480..2200 (18 OPPs)
+  - Mid    (policy4, 3x Cortex-A715): 400..2600, 2660, 2800, 2850, 2900..3200 (30 OPPs)
+  - Prime  (policy7, 1x Cortex-A715): 400..2700, 2800..3000, 3050, 3100, 3200, 3350 (31 OPPs)
+
+  GPU OPP (MHz, Mali-G615 devfreq max_freq -> gpufreq_set_limit LIMIT_THERMAL_AP):
+  - 265, 403, 522, 641, 760, 852, 948, 1045, 1142, 1238, 1400
 -->
 <perf-config>
     <atmc>
-        <!-- CPU Frequency Ladder (MHz) -->
+        <!-- CPU Frequency Ladder (exact MT6897 OPPs in MHz) -->
         <cpu_levels>
             <level id="1"  little="0,2200" big="0,3200" prime="0,3350"/>
             <level id="2"  little="0,2200" big="0,3200" prime="0,3200"/>
@@ -39,7 +47,7 @@
             <level id="27" little="0,480"  big="0,400"  prime="0,400"/>
         </cpu_levels>
 
-        <!-- GPU Frequency Ladder (Mali-G615, MHz) -->
+        <!-- GPU Frequency Ladder (exact Mali-G615 DTS OPPs in MHz) -->
         <gpu_levels>
             <level id="1"  min="1400" max="1400"/>
             <level id="2"  min="1238" max="1238"/>
@@ -69,16 +77,63 @@
                 </level>
                 <level id="10">
                     <action unit="cpu" status="12"/>
+                    <action unit="gpu" status="5"/>
                     <action unit="bg_killer" status="3"/>
                 </level>
                 <level id="11">
                     <action unit="cpu" status="14"/>
+                    <action unit="gpu" status="7"/>
                     <action unit="bg_killer" status="4"/>
                 </level>
                 <level id="12">
                     <action unit="cpu" status="16"/>
+                    <action unit="gpu" status="8"/>
                 </level>
                 <level id="13">
+                    <action unit="cpu" status="18"/>
+                    <action unit="gpu" status="9"/>
+                </level>
+            </scene>
+
+            <scene name="game">
+                <level id="5">
+                    <action unit="cpu" status="6"/>
+                    <action unit="gpu" status="3"/>
+                </level>
+                <level id="8">
+                    <action unit="cpu" status="10"/>
+                    <action unit="gpu" status="5"/>
+                </level>
+                <level id="10">
+                    <action unit="cpu" status="14"/>
+                    <action unit="gpu" status="7"/>
+                </level>
+                <level id="12">
+                    <action unit="cpu" status="18"/>
+                    <action unit="gpu" status="9"/>
+                </level>
+            </scene>
+
+            <scene name="heating_fgs">
+                <level id="8">
+                    <action unit="cpu" status="16"/>
+                </level>
+                <level id="10">
+                    <action unit="cpu" status="20"/>
+                </level>
+                <level id="12">
+                    <action unit="cpu" status="24"/>
+                </level>
+            </scene>
+
+            <scene name="axcamera_photo_preview">
+                <level id="8">
+                    <action unit="cpu" status="10"/>
+                </level>
+                <level id="10">
+                    <action unit="cpu" status="14"/>
+                </level>
+                <level id="12">
                     <action unit="cpu" status="18"/>
                 </level>
             </scene>
@@ -86,7 +141,36 @@
 
         <!-- App Specific Thermal Profiles -->
         <apps>
-            <app pkgs="com.google.android.apps.maps,com.autonavi.minimap,com.baidu.BaiduMap,org.microg.tools.selfupdate">
+            <!-- Benchmarks: unthrottled under normal thermals, safe backstop under high heat -->
+            <app pkgs="com.antutu.ABenchMark,com.andromeda.androbench2,com.primatelabs.geekbench5,com.primatelabs.geekbench6,net.kishonti.gfxbench.v50000.corporate">
+                <level id="8">
+                    <action unit="cpu" status="0"/>
+                </level>
+                <level id="12">
+                    <action unit="cpu" status="16"/>
+                </level>
+                <level id="14">
+                    <action unit="cpu" status="22"/>
+                </level>
+            </app>
+
+            <app pkgs="com.futuremark.dmandroid.application">
+                <level id="8">
+                    <action unit="cpu" status="0"/>
+                </level>
+                <level id="12">
+                    <action unit="gpu" status="6"/>
+                </level>
+                <level id="14">
+                    <action unit="gpu" status="9"/>
+                </level>
+            </app>
+
+            <!-- Camera apps: prevent thermal overshoot during sustained 4K/HDR capture -->
+            <app pkgs="com.android.camera,org.lineageos.aperture" scene="axcamera_photo_preview"/>
+
+            <!-- Navigation apps: limit sustained dashboard heating under direct sun -->
+            <app pkgs="com.google.android.apps.maps,com.waze,com.autonavi.minimap,com.baidu.BaiduMap,org.microg.tools.selfupdate">
                 <level id="7">
                     <action unit="cpu" status="12"/>
                 </level>
@@ -95,15 +179,19 @@
                 </level>
             </app>
 
+            <!-- Heavy Games: step CPU and GPU smoothly for sustained frame stability -->
             <app pkgs="com.tencent.tmgp.pubgmhd,com.epicgames.fortnite,com.miHoYo.GenshinImpact,com.miHoYo.hkrpg,com.mojang.minecraftpe,com.HoYoverse.hkrpgoversea,com.miHoYo.Yuanshen,com.pubg.imobile,com.activision.callofduty.shooter,com.dts.freefireth,com.dts.freefiremax">
                 <level id="5">
                     <action unit="cpu" status="8"/>
+                    <action unit="gpu" status="4"/>
                 </level>
                 <level id="9">
                     <action unit="cpu" status="12"/>
+                    <action unit="gpu" status="6"/>
                 </level>
                 <level id="11">
                     <action unit="cpu" status="18"/>
+                    <action unit="gpu" status="8"/>
                 </level>
             </app>
         </apps>

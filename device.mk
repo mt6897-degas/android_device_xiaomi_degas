@@ -260,6 +260,7 @@ PRODUCT_ENFORCE_RRO_TARGETS := *
 $(call inherit-product, hardware/mediatek/overlay/mssi.mk)
 
 PRODUCT_PACKAGES += \
+    DegasAxionFrameworksOverlay \
     DegasCarrierConfigOverlay \
     DegasFrameworksOverlay \
     DegasSettingsOverlay \
@@ -295,8 +296,6 @@ PRODUCT_PACKAGES += \
 # Power
 PRODUCT_PACKAGES += \
     android.hardware.power-service.lineage-libperfmgr \
-    ax_kernel_manager.xml \
-    ax_perf_thermal.xml \
     libmtkperf_client_vendor \
     libperfctl_vendor \
     libpowerhalwrap_vendor
