@@ -1,0 +1,17 @@
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!--
+     Optional Xiaomi hardware Face Unlock HAL (mifaced) VINTF fragment.
+     Include via DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/configs/vintf/face.xml
+     ONLY when TARGET_PROVIDES_FACE_UNLOCK_HAL := true (LineageOS / EvoX).
+     Omit on AxionOS, PixelOS 17, and Halcyon 17 which use software FaceUnlock.
+-->
+<manifest version="1.0" type="device">
+    <hal format="aidl">
+        <name>android.hardware.biometrics.face</name>
+        <version>3</version>
+        <fqname>IFace/default</fqname>
+    </hal>
+</manifest>

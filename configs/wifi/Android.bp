@@ -1,0 +1,15 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Device-owned /vendor/etc/wifi/wpa_supplicant.conf without invalid global
+// beacon_prot=1, eliminating the out-of-tree hardware/mediatek Wi-Fi patch.
+prebuilt_etc {
+    name: "wpa_supplicant_degas.conf",
+    src: "wpa_supplicant.conf",
+    filename: "wpa_supplicant.conf",
+    sub_dir: "wifi",
+    overrides: ["wpa_supplicant.conf"],
+    vendor: true,
+}
