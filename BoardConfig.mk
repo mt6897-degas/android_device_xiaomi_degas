@@ -128,6 +128,17 @@ TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
 # Platform
 TARGET_BOARD_PLATFORM := mt6897
 
+# Biometrics (AxionOS 2.9 ships Axion FaceUnlock instead of Xiaomi mifaced)
+TARGET_PROVIDES_FACE_UNLOCK_HAL := false
+
+# Radio
+ENABLE_VENDOR_RIL_SERVICE := true
+
+# Security patch level
+BOOT_SECURITY_PATCH := 2026-02-01
+INIT_BOOT_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
+VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
+
 # Properties
 TARGET_ODM_PROP += $(DEVICE_PATH)/odm.prop
 TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
@@ -203,13 +214,8 @@ WIFI_HAL_INTERFACE_COMBINATIONS += ,{{{AP_BRIDGED}, 1},}
 WIFI_HAL_INTERFACE_COMBINATIONS += ,{{{STA}, 1}, {{AP}, 1}}
 WIFI_HAL_INTERFACE_COMBINATIONS += ,{{{STA}, 1}, {{P2P}, 1}}
 WIFI_HAL_INTERFACE_COMBINATIONS += ,{{{STA}, 1}, {{NAN}, 1}}
-WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WIFI_FEATURE_HOSTAPD_11AX := true
-WIFI_FEATURE_SUPPLICANT_11AX := true
-WPA_SUPPLICANT_VERSION := VER_0_8_X
-
-include vendor/xiaomi/degas/BoardConfigVendor.mk
-
-BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 
 $(call soong_config_set_bool,wpa_supplicant_8,board_wlan_mtk_gen4m,true)
+
+-include vendor/xiaomi/degas/BoardConfigVendor.mk

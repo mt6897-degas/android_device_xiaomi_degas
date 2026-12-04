@@ -137,8 +137,15 @@ PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
 PRODUCT_PACKAGES += \
     fastbootd
 
+# Face unlock HAL (optional — disabled when ROM provides its own FaceUnlock)
+ifeq ($(TARGET_PROVIDES_FACE_UNLOCK_HAL),true)
 PRODUCT_PACKAGES += \
     libcamera2ndk_vendor
+
+PRODUCT_VENDOR_PROPERTIES += \
+    persist.vendor.mifaced.fastlaunch=1 \
+    ro.vendor.miface.started=true
+endif
 
 # Fingerprint
 PRODUCT_PACKAGES += \
@@ -275,8 +282,6 @@ PRODUCT_COPY_FILES += \
 include hardware/mediatek/configs/properties/vendor_logtag.mk
 
 # Radio
-ENABLE_VENDOR_RIL_SERVICE := true
-
 $(call inherit-product, hardware/lineage/compat/frameworks/compat.mk)
 $(call inherit-product, hardware/mediatek/frameworks/mediatek-frameworks.mk)
 
@@ -305,11 +310,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 
-# Security patch level
-BOOT_SECURITY_PATCH := 2026-02-01
-INIT_BOOT_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
-VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
-
 # Sensors
 PRODUCT_PACKAGES += \
    android.hardware.sensors-service.xiaomi-multihal
@@ -332,7 +332,6 @@ PRODUCT_PACKAGES += \
     android.hardware.sensor.stepdetector.prebuilt.xml
 
 # Shipping API level
-BOARD_SHIPPING_API_LEVEL := 34
 PRODUCT_SHIPPING_API_LEVEL := 34
 
 # Soong namespaces
@@ -394,7 +393,7 @@ PRODUCT_PACKAGES += \
     android.hardware.wifi.direct.prebuilt.xml \
     android.hardware.wifi.passpoint.prebuilt.xml
 
-$(call inherit-product, vendor/xiaomi/degas/degas-vendor.mk)
+$(call inherit-product-if-exists, vendor/xiaomi/degas/degas-vendor.mk)
 
 $(call inherit-product-if-exists, vendor/xiaomi/miuicamera/miuicamera.mk)
 
@@ -402,10 +401,9 @@ $(call inherit-product-if-exists, vendor/xiaomi/degas-dolby/spatial/spatial.mk)
 
 $(call inherit-product-if-exists, vendor/xiaomi/degas-dolby/fx/fx.mk)
 
+DEGAS_DOLBY_VISION ?= false
 ifneq ($(wildcard vendor/xiaomi/degas-dolby/codec/codec.mk),)
-DEGAS_DOLBY_VISION := true
-DEGAS_DOLBY_VISION_ABI_REVIEWED := true
-$(call inherit-product, vendor/xiaomi/degas-dolby/codec/codec.mk)
+$(call inherit-product-if-exists, vendor/xiaomi/degas-dolby/codec/codec.mk)
 endif
 
 $(call inherit-product-if-exists, vendor/xiaomi/degas-charge/charge.mk)
