@@ -1,38 +1,10 @@
 {
-    "Sensors":[
+    "Sensors": [
         {
-            "Name":"CPU",
-            "Type":"CPU",
+            "Name": "CPU",
+            "Type": "CPU",
             "ZoneName": "soc_max",
-            "HotThreshold":[
-                "NaN",
-                "NaN",
-                "NaN",
-                85.0,
-                90.0,
-                100.0,
-                117.0
-            ],
-            "HotHysteresis":[
-                0.0,
-                0.0,
-                0.0,
-                2.0,
-                2.0,
-                2.0,
-                2.0
-            ],
-            "VrThreshold": "NaN",
-            "Multiplier": 0.001,
-            "PollingDelay": 5000,
-            "PassiveDelay": 2000,
-            "SendCallback": true
-        },
-        {
-            "Name":"GPU",
-            "Type":"GPU",
-            "ZoneName": "soc_max",
-            "HotThreshold":[
+            "HotThreshold": [
                 "NaN",
                 "NaN",
                 "NaN",
@@ -45,9 +17,25 @@
             "Multiplier": 0.001
         },
         {
-            "Name":"battery",
-            "Type":"BATTERY",
-            "HotThreshold":[
+            "Name": "GPU",
+            "Type": "GPU",
+            "ZoneName": "soc_max",
+            "HotThreshold": [
+                "NaN",
+                "NaN",
+                "NaN",
+                85.0,
+                90.0,
+                100.0,
+                117.0
+            ],
+            "VrThreshold": "NaN",
+            "Multiplier": 0.001
+        },
+        {
+            "Name": "battery",
+            "Type": "BATTERY",
+            "HotThreshold": [
                 "NaN",
                 "NaN",
                 "NaN",
@@ -56,7 +44,7 @@
                 59.0,
                 60.0
             ],
-            "HotHysteresis":[
+            "HotHysteresis": [
                 0.0,
                 0.0,
                 0.0,
@@ -72,21 +60,21 @@
             "SendCallback": true
         },
         {
-            "Name":"mtktsAP",
-            "Type":"SKIN",
-            "HotThreshold":[
+            "Name": "mtktsAP",
+            "Type": "SKIN",
+            "HotThreshold": [
                 "NaN",
-                "NaN",
-                "NaN",
+                41.0,
+                45.0,
                 50.0,
+                60.0,
                 70.0,
-                80.0,
-                90.0
+                80.0
             ],
-            "HotHysteresis":[
+            "HotHysteresis": [
                 0.0,
-                0.0,
-                0.0,
+                2.0,
+                2.0,
                 2.0,
                 2.0,
                 2.0,
@@ -99,9 +87,9 @@
             "SendCallback": true
         },
         {
-            "Name":"mtktsbtsnrpa",
-            "Type":"POWER_AMPLIFIER",
-            "HotThreshold":[
+            "Name": "mtktsbtsnrpa",
+            "Type": "POWER_AMPLIFIER",
+            "HotThreshold": [
                 "NaN",
                 "NaN",
                 "NaN",
@@ -114,9 +102,9 @@
             "Multiplier": 0.001
         },
         {
-            "Name":"mtktsbtsmdpa",
-            "Type":"POWER_AMPLIFIER",
-            "HotThreshold":[
+            "Name": "mtktsbtsmdpa",
+            "Type": "POWER_AMPLIFIER",
+            "HotThreshold": [
                 "NaN",
                 "NaN",
                 "NaN",
@@ -129,10 +117,10 @@
             "Multiplier": 0.001
         },
         {
-            "Name":"NPU",
-            "Type":"NPU",
+            "Name": "NPU",
+            "Type": "NPU",
             "ZoneName": "soc_max",
-            "HotThreshold":[
+            "HotThreshold": [
                 "NaN",
                 "NaN",
                 "NaN",
@@ -145,10 +133,10 @@
             "Multiplier": 0.001
         },
         {
-            "Name":"TPU",
-            "Type":"TPU",
+            "Name": "TPU",
+            "Type": "TPU",
             "ZoneName": "soc_max",
-            "HotThreshold":[
+            "HotThreshold": [
                 "NaN",
                 "NaN",
                 "NaN",
@@ -161,10 +149,10 @@
             "Multiplier": 0.001
         },
         {
-            "Name":"SOC",
-            "Type":"SOC",
+            "Name": "SOC",
+            "Type": "SOC",
             "ZoneName": "soc_max",
-            "HotThreshold":[
+            "HotThreshold": [
                 "NaN",
                 "NaN",
                 "NaN",
@@ -177,10 +165,10 @@
             "Multiplier": 0.001
         },
         {
-            "Name":"gpu1",
-            "Type":"GPU",
+            "Name": "gpu1",
+            "Type": "GPU",
             "Hidden": true,
-            "HotThreshold":[
+            "HotThreshold": [
                 "NaN",
                 "NaN",
                 "NaN",
@@ -189,7 +177,7 @@
                 100.0,
                 117.0
             ],
-            "HotHysteresis":[
+            "HotHysteresis": [
                 0.0,
                 0.0,
                 0.0,
@@ -202,30 +190,38 @@
             "Multiplier": 0.001,
             "PollingDelay": 5000,
             "PassiveDelay": 2000,
-            "BindedCdevInfo":[
+            "BindedCdevInfo": [
                 {
                     "CdevRequest": "devfreq-13000000.mali",
-                    "LimitInfo": [0, 0, 0, 10, 20, 40, 55]
+                    "LimitInfo": [
+                        0,
+                        0,
+                        0,
+                        10,
+                        20,
+                        40,
+                        55
+                    ]
                 }
             ]
         }
     ],
-    "CoolingDevices":[
+    "CoolingDevices": [
         {
-            "Name":"devfreq-13000000.mali",
-            "Type":"GPU"
+            "Name": "devfreq-13000000.mali",
+            "Type": "GPU"
         },
         {
-            "Name":"charger-cooler",
-            "Type":"BATTERY"
+            "Name": "charger-cooler",
+            "Type": "BATTERY"
         },
         {
-            "Name":"lcd-backlight",
-            "Type":"DISPLAY"
+            "Name": "lcd-backlight",
+            "Type": "DISPLAY"
         },
         {
-            "Name":"flashlight_cooler",
-            "Type":"FLASHLIGHT"
+            "Name": "flashlight_cooler",
+            "Type": "FLASHLIGHT"
         }
     ]
 }

@@ -17,7 +17,7 @@
       ],
       "ResetOnInit": true,
       "Comments": [
-        "It is userspace gov, powerhal will have exclusive and direct control of the freq"
+        "Userspace governor; PowerHAL has exclusive control of DRAM frequency floor"
       ]
     },
     {
@@ -92,7 +92,7 @@
       ],
       "ResetOnInit": true,
       "Comments": [
-        "Ordered highest GPU clock first (OPP 0 = 1400 MHz .. OPP 64 = 265 MHz default)",
+        "Ordered highest GPU clock first for libperfmgr priority (OPP 0 = 1400 MHz .. OPP 64 = 265 MHz default)",
         "[00] freq: 1400000, [38] freq: 780000, [45] freq: 641000, [48] freq: 582000",
         "[52] freq: 502000, [54] freq: 463000, [62] freq: 304000, [64] freq: 265000"
       ]
@@ -334,11 +334,15 @@
       "Name": "GpuDvfsTimerMargin",
       "Path": "/sys/kernel/ged/hal/timer_base_dvfs_margin",
       "Values": [
-        "50",
         "18743356",
+        "50",
         "798"
       ],
-      "ResetOnInit": true
+      "ResetOnInit": true,
+      "Comments": [
+        "Verified against ged.ko::ged_timer_base_dvfs_margin bitfield encoding:",
+        "18743356 (0x011E00DC -> 99% max margin, step_enable=0) > 50 (0x32 -> 50%) > 798 (0x31E -> 30% dynamic default)"
+      ]
     },
     {
       "Name": "GpuDvfsLoadingStep",
@@ -354,10 +358,14 @@
       "Name": "PMQoSCpuDmaLatency",
       "Path": "/dev/cpu_dma_latency",
       "Values": [
-        "51",
-        "100"
+        "33",
+        "64"
       ],
-      "HoldFd": true
+      "HoldFd": true,
+      "Comments": [
+        "Linux 6.1 pm_qos_power_write() parses non-4-byte ASCII in base 16 (never use 4-byte ASCII like '0x33' which triggers binary s32 parse):",
+        "'33' = 0x33 (51 us, below MT6897 cpuoff-b 129 us exit latency); '64' = 0x64 (100 us default closed-fd sentinel)"
+      ]
     },
     {
       "Name": "PowerHALMainState",
@@ -385,6 +393,28 @@
         ""
       ],
       "Type": "Property"
+    },
+    {
+      "Name": "Dex2oatThreads",
+      "Path": "vendor.powerhal.dalvik.vm.dex2oat-threads",
+      "Values": [
+        "1",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "Type": "Property"
+    },
+    {
+      "Name": "Dex2oatCPUSet",
+      "Path": "vendor.powerhal.dalvik.vm.dex2oat-cpu-set",
+      "Values": [
+        "0,1,2,3",
+        "0,1,2,3,4,5",
+        "0,1,2,3,4,5,6,7"
+      ],
+      "Type": "Property"
     }
   ],
   "Actions": [
@@ -410,7 +440,7 @@
       "PowerHint": "AUDIO_STREAMING_LOW_LATENCY",
       "Node": "PMQoSCpuDmaLatency",
       "Duration": 0,
-      "Value": "51"
+      "Value": "33"
     },
     {
       "PowerHint": "AUDIO_LAUNCH",
@@ -428,7 +458,7 @@
       "PowerHint": "AUDIO_LAUNCH",
       "Node": "PMQoSCpuDmaLatency",
       "Duration": 0,
-      "Value": "51"
+      "Value": "33"
     },
     {
       "PowerHint": "INTERACTION",
@@ -458,7 +488,7 @@
       "PowerHint": "INTERACTION",
       "Node": "PMQoSCpuDmaLatency",
       "Duration": 0,
-      "Value": "51"
+      "Value": "33"
     },
     {
       "PowerHint": "DISPLAY_UPDATE_IMMINENT",
@@ -524,7 +554,7 @@
       "PowerHint": "LAUNCH",
       "Node": "PMQoSCpuDmaLatency",
       "Duration": 2000,
-      "Value": "51"
+      "Value": "33"
     },
     {
       "PowerHint": "CAMERA_LAUNCH",
@@ -560,7 +590,19 @@
       "PowerHint": "CAMERA_LAUNCH",
       "Node": "PMQoSCpuDmaLatency",
       "Duration": 0,
-      "Value": "51"
+      "Value": "33"
+    },
+    {
+      "PowerHint": "CAMERA_LAUNCH",
+      "Node": "Dex2oatThreads",
+      "Duration": 0,
+      "Value": "2"
+    },
+    {
+      "PowerHint": "CAMERA_LAUNCH",
+      "Node": "Dex2oatCPUSet",
+      "Duration": 0,
+      "Value": "0,1,2,3"
     },
     {
       "PowerHint": "CAMERA_SHOT",
@@ -596,7 +638,7 @@
       "PowerHint": "CAMERA_SHOT",
       "Node": "PMQoSCpuDmaLatency",
       "Duration": 0,
-      "Value": "51"
+      "Value": "33"
     },
     {
       "PowerHint": "ML_ACC",
@@ -626,19 +668,19 @@
       "PowerHint": "EXPENSIVE_RENDERING",
       "Node": "CPULittleClusterMinFreq",
       "Duration": 0,
-      "Value": "1200000"
+      "Value": "2000000"
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",
       "Node": "CPUMidClusterMinFreq",
       "Duration": 0,
-      "Value": "1600000"
+      "Value": "2850000"
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",
       "Node": "UclampTAMin",
       "Duration": 0,
-      "Value": "60"
+      "Value": "100"
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",
@@ -721,7 +763,7 @@
       "PowerHint": "FIXED_PERFORMANCE",
       "Node": "PMQoSCpuDmaLatency",
       "Duration": 0,
-      "Value": "51"
+      "Value": "33"
     },
     {
       "PowerHint": "SUSTAINED_PERFORMANCE",
@@ -748,6 +790,73 @@
       "Value": "2500000"
     },
     {
+      "PowerHint": "LOW_POWER",
+      "Node": "Dex2oatThreads",
+      "Duration": 0,
+      "Value": "2"
+    },
+    {
+      "PowerHint": "LOW_POWER",
+      "Node": "Dex2oatCPUSet",
+      "Duration": 0,
+      "Value": "0,1,2,3"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "INTERACTION"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "LAUNCH"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "EXPENSIVE_RENDERING"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "GAME"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "GAME_LOADING"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "APP_START"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "CAMERA_LAUNCH"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "CAMERA_SHOT"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "UI_ANIMATION"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "SYSTEM_UI"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Type": "EndHint",
+      "Value": "FLING"
+    },
+    {
       "PowerHint": "DISPLAY_INACTIVE",
       "Node": "CPULittleClusterMaxFreq",
       "Duration": 0,
@@ -764,6 +873,61 @@
       "Node": "CPUBigClusterMaxFreq",
       "Duration": 0,
       "Value": "2000000"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "INTERACTION"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "LAUNCH"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "EXPENSIVE_RENDERING"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "GAME"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "GAME_LOADING"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "APP_START"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "CAMERA_LAUNCH"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "CAMERA_SHOT"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "UI_ANIMATION"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "SYSTEM_UI"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Type": "EndHint",
+      "Value": "FLING"
     },
     {
       "PowerHint": "GAME_LOADING",
@@ -805,7 +969,7 @@
       "PowerHint": "GAME_LOADING",
       "Node": "PMQoSCpuDmaLatency",
       "Duration": 0,
-      "Value": "51"
+      "Value": "33"
     },
     {
       "PowerHint": "GAME",
@@ -824,6 +988,18 @@
       "Node": "GpuDvfsLoadingStep",
       "Duration": 0,
       "Value": "15"
+    },
+    {
+      "PowerHint": "GAME",
+      "Node": "Dex2oatThreads",
+      "Duration": 0,
+      "Value": "2"
+    },
+    {
+      "PowerHint": "GAME",
+      "Node": "Dex2oatCPUSet",
+      "Duration": 0,
+      "Value": "0,1,2,3"
     },
     {
       "PowerHint": "APP_START",
@@ -871,7 +1047,7 @@
       "PowerHint": "APP_START",
       "Node": "PMQoSCpuDmaLatency",
       "Duration": 0,
-      "Value": "51"
+      "Value": "33"
     },
     {
       "PowerHint": "UI_ANIMATION",
