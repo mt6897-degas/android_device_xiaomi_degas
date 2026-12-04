@@ -240,6 +240,10 @@ PRODUCT_PACKAGES += \
     Tag
 
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/nfc/libnfc-nci.conf:$(TARGET_COPY_OUT_ODM)/etc/libnfc-nci.conf \
+    $(LOCAL_PATH)/configs/nfc/libnfc-nxp.conf:$(TARGET_COPY_OUT_ODM)/etc/libnfc-nxp.conf
+
+PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.nfc.ese.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/android.hardware.nfc.ese.xml \
     frameworks/native/data/etc/android.hardware.nfc.hce.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/android.hardware.nfc.hce.xml \
     frameworks/native/data/etc/android.hardware.nfc.hcef.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/android.hardware.nfc.hcef.xml \
@@ -301,11 +305,10 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
 
 # Properties
-include hardware/mediatek/configs/properties/vendor_logtag.mk
+include $(LOCAL_PATH)/vendor_logtag.mk
 
 # Radio
 $(call inherit-product, hardware/lineage/compat/frameworks/compat.mk)
-$(call inherit-product, hardware/mediatek/frameworks/mediatek-frameworks.mk)
 
 PRODUCT_PACKAGES += \
     mdota_symlink
@@ -314,18 +317,32 @@ PRODUCT_PACKAGES += \
     xiaomi-telephony-stub
 
 PRODUCT_BOOT_JARS += \
-    xiaomi-telephony-stub \
-    mediatek-telephony-base \
-    mediatek-ims-common \
-    mediatek-ims-base
+    xiaomi-telephony-stub
 
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/permissions/privapp-permissions-com.mediatek.ims.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.mediatek.ims.xml \
-    $(LOCAL_PATH)/configs/permissions/privapp-permissions-com.mediatek.telephony.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.mediatek.telephony.xml
+PRODUCT_PACKAGES += \
+    mediatek-common \
+    mediatek-common.xml \
+    mediatek-ims-base.xml \
+    mediatek-ims-common.xml \
+    mediatek-ims-extension-plugin.xml \
+    mediatek-telecom-common.xml \
+    mediatek-telephony-base.xml \
+    mediatek-telephony-common.xml \
+    privapp-permissions-com.mediatek.ims.xml \
+    privapp-permissions-com.mediatek.telephony.xml
 
 PRODUCT_PACKAGES += \
     android.hardware.telephony.gsm.prebuilt.xml \
     android.hardware.telephony.ims.prebuilt.xml
+
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.telephony.euicc.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/android.hardware.telephony.euicc.xml \
+    frameworks/native/data/etc/android.hardware.telephony.euicc.mep.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/android.hardware.telephony.euicc.mep.xml
+
+ifneq ($(wildcard packages/apps/OpenEUICC/Android.bp),)
+PRODUCT_PACKAGES += \
+    OpenEUICC
+endif
 
 # Screen density
 PRODUCT_AAPT_CONFIG := normal
@@ -415,7 +432,8 @@ PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
     hostapd \
     libwifi-hal-wrapper \
-    wpa_supplicant
+    wpa_supplicant \
+    wpa_supplicant_degas.conf
 
 PRODUCT_PACKAGES += \
     android.hardware.wifi.prebuilt.xml \
