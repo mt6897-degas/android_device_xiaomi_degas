@@ -46,7 +46,7 @@ index 49c2e6ba..7f607855 100644
 +    // Hold the UDFPS refresh rate vote for the whole time the overlay is shown rather than per
 +    // touch (config_udfpsRefreshRate), so the display mode never changes under a lit sensor.
 +    private final boolean mHoldRefreshRateWhileShown;
-+    private boolean mRefreshRateHeld;
++    @Nullable private UdfpsDisplayModeProvider mHeldDisplayMode;
      private final KeyguardTransitionInteractor mKeyguardTransitionInteractor;
  
      // Currently the UdfpsController supports a single UDFPS sensor. If devices have multiple
@@ -64,8 +64,8 @@ index 49c2e6ba..7f607855 100644
              mAttemptedToDismissKeyguard = false;
              mOrientationListener.enable();
 +            if (mHoldRefreshRateWhileShown && mUdfpsDisplayMode != null && isOptical()) {
-+                mUdfpsDisplayMode.enable(() -> { });
-+                mRefreshRateHeld = true;
++                mHeldDisplayMode = mUdfpsDisplayMode;
++                mHeldDisplayMode.enable(() -> { });
 +            }
              if (mFingerprintManager != null) {
                  mFingerprintManager.onUdfpsUiEvent(FingerprintManager.UDFPS_UI_OVERLAY_SHOWN,
@@ -74,9 +74,9 @@ index 49c2e6ba..7f607855 100644
              } catch (IllegalArgumentException e) {
                  Log.w(TAG, "hideUdfpsOverlay | view already detached", e);
              }
-+            if (mRefreshRateHeld && mUdfpsDisplayMode != null) {
-+                mUdfpsDisplayMode.disable(() -> { });
-+                mRefreshRateHeld = false;
++            if (mHeldDisplayMode != null) {
++                mHeldDisplayMode.disable(() -> { });
++                mHeldDisplayMode = null;
 +            }
              mKeyguardViewManager.hideAlternateBouncer(
                      /* updateScrim */ true,

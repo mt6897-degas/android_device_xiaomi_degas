@@ -1,40 +1,48 @@
-# Out-of-tree patches — Evolution X 12.4 (Android 17 `cnb`)
+# Out-of-tree patches — Evolution X A17 (`cnb`, Android 17)
 
-All **8 patches** in this directory have been rebased and verified (`git apply --check`)
-against live Evolution X `cnb` (`android-17.0.0_r1` / `lineage-24.0`) repositories.
-Because `repo sync` drops local modifications, re-apply them after syncing using
-`scripts/apply-patches.sh`:
+All **10 active hardware patches** in this directory target Evolution X `cnb`
+(`android-17.0.0_r1` / `lineage-24.0`) for Xiaomi 14T (`degas`, MT6897).
+Because `repo sync` resets local modifications, re-apply them after syncing
+using `patches/apply-patches.sh` from your ROM source root:
 
 ```sh
-# Phase 1 (vendor_boot.img only)
-bash /path/to/evox-a17-degas/scripts/apply-patches.sh --phase1 "$ANDROID_BUILD_TOP"
+# Apply all patches
+./device/xiaomi/degas/patches/apply-patches.sh --apply "$PWD"
 
-# Phase 2 (full ROM)
-bash /path/to/evox-a17-degas/scripts/apply-patches.sh --phase2 "$ANDROID_BUILD_TOP"
+# Check status without modifying repositories
+./device/xiaomi/degas/patches/apply-patches.sh --status "$PWD"
 
-# Check status at any time
-bash /path/to/evox-a17-degas/scripts/apply-patches.sh --status "$ANDROID_BUILD_TOP"
+# Revert all patches cleanly
+./device/xiaomi/degas/patches/apply-patches.sh --revert "$PWD"
 ```
 
-## Already upstream in Evolution X `cnb` (dropped)
+## Eliminated / No Longer Needed
 
-- `build/soong`: `com.xiaomi.*` is already in `scripts/check_boot_jars/package_allowed_list.txt`.
-- `vendor/lineage`: `release/aconfig/cp2a/com.android.systemui/flashlight_strength_flag_values.textproto` is already `ENABLED`.
-- `frameworks/base/0001-*`: obsolete since `sensors.udfps.degas` provides the ONE_SHOT UDFPS wake sensor directly.
+- **`hardware/mediatek` audio service collision:** resolved cleanly in-tree by
+  renaming the binary to `android.hardware.audio.service.degas` with
+  `overrides: ["android.hardware.audio.service.mediatek"]`.
+- **`device/mediatek/sepolicy_vndr` Type-C genfscon:** resolved by tracking
+  upstream `LineageOS/android_device_mediatek_sepolicy_vndr @ lineage-24.0`
+  and removing duplicate `sysfs_wakeup` entries from `sepolicy/vendor/genfs_contexts`.
+- **`build/soong` boot jar allowlist:** eliminated by migrating MediaTek
+  telephony/IMS jars to `<uses-library>` XML permissions in `configs/permissions/`.
+- **`frameworks/base` BatteryStats charge-time workaround:** superseded by
+  sanitizing MTK gauge readings inside `health/Health.cpp`.
+- **`packages/apps/Launcher3` drag blur patch:** no longer required with full
+  Vulkan HWUI + RenderEngine (`TARGET_USES_VULKAN := true`, `skiavk`) and
+  calibrated PowerHAL `EXPENSIVE_RENDERING` floors.
 
-## Active Evolution X `cnb` patches (8 total)
+## Active Evolution X A17 Patches (10 total)
 
-| Patch | Target repo | Phase | Why |
-| --- | --- | --- | --- |
-| `hardware_mediatek/0001-drop-duplicate-mediatek-audio-service.patch` | `hardware/mediatek` | **1 & 2 (Required)** | Drops duplicate `android.hardware.audio.service.mediatek` from upstream so Soong builds `degas`'s `audio/` service (boot-crash fix + soundtrigger3 V3). |
-| `external_wpa_supplicant_8/0001-nl80211-do-not-advertise-WPA_VERSION_3-for-SAE-on-MTK-gen4m.patch` | `external/wpa_supplicant_8` | **2 (Required for WPA3)** | Rebased onto Android 17 `wpa_ver_supported()`. Prevents MTK `gen4m` driver from rejecting WPA3/WPA3-transition APs with status 16; activated by `board_wlan_mtk_gen4m` in `BoardConfig.mk`. |
-| `packages_apps_Settings/0001-settings-subscription-network-selection.patch` | `packages/apps/Settings` | **2 (Required for 5G/dual-SIM)** | Uses `getConfigForSubId(subId)` in `isTdscdmaSupported()` and selects GSM-inclusive `NETWORK_MODE_LTE_GSM_WCDMA` instead of CDMA global mode so `mtkfusionrild` accepts user network mode writes. |
-| `frameworks_native/0002-SurfaceFlinger-do-not-mode-set-a-powered-off-display.patch` | `frameworks/native` | **2 (Strongly recommended)** | Rebased onto Android 17 bundled multi-display modeset loop. Drops mode sets when `!display->isPoweredOn()` to prevent MTK composer's 144 Hz screen-off vsync storm (~18% CPU drain). |
-| `frameworks_native/0001-Scheduler-do-not-resync-hw-vsync-on-a-powered-off-display.patch` | `frameworks/native` | **2 (Recommended)** | Companion to `0002`: avoids re-enabling HW vsync while the panel is powered off. |
-| `frameworks_base/0003-udfps-hold-refresh-rate-while-overlay-shown.patch` | `frameworks/base` | **2 (Strongly recommended)** | Rebased onto Evolution X `cnb`. Adds `config_udfpsRefreshRate` (set to `120` in `DegasFrameworksOverlay`) and holds it for the full UDFPS overlay lifetime so local HBM never full-screen flashes on touch. |
-| `frameworks_base/0002-BatteryStats-ignore-implausible-charge-time-from-health-HAL.patch` | `frameworks/base` | **2 (Cosmetic)** | Caps implausible MTK gauge `time_to_full_now` (e.g. "36 days") at 12 h so BatteryStats falls back to its real step tracker. |
-| `packages_apps_Launcher3/0001-Launcher3-do-not-blur-the-wallpaper-during-a-drag.patch` | `packages/apps/Launcher3` | **2 (Recommended)** | Rebased onto Android 17 `ActivityContext`. Zeroes drag-state wallpaper blur depth (`SPRING_LOADED`) to eliminate Mali-G615 144 Hz drag jank while keeping all-apps/overview blur. |
-
-## Optional camera zoom check (Android 17)
-
-If `camerahalserver` crashes during camera zoom on Android 17, check `vendor/lib64/mt6897/lib3a.awb.core.so` against `Evolution-X-Devices/device_xiaomi_duchamp` commit `1110be6` (not pre-applied blindly because `degas` uses `OS3.0.306.0.WNEEUXM` while `duchamp` targets `OS3.0.10.0.WNLMIXM`).
+| Patch | Target repo | Why |
+| --- | --- | --- |
+| `external_wpa_supplicant_8/0001-nl80211-do-not-advertise-WPA_VERSION_3-for-SAE-on-MTK-gen4m.patch` | `external/wpa_supplicant_8` | Guards `NL80211_WPA_VERSION_3` behind `CONFIG_DRIVER_NL80211_MTK` (`board_wlan_mtk_gen4m` in `BoardConfig.mk`) so MTK `gen4m` accepts WPA3/SAE APs. |
+| `frameworks_base/0003-udfps-hold-refresh-rate-while-overlay-shown.patch` | `frameworks/base` | Adds `config_udfpsRefreshRate` (set to `120` in `DegasUdfpsRefreshRateOverlay`) and holds the provider reference (`mHeldDisplayMode`) for the UDFPS overlay lifetime so local HBM never full-screen flashes on touch and never leaks display mode handles. |
+| `frameworks_base/0004-RecentsTransitionHandler-consume-unchanged-home-changes.patch` | `frameworks/base` | Consumes stationary/unchanged home task transitions during recents animations to prevent home-surface flicker and stalled recents transitions on Android 17. |
+| `frameworks_native/0001-Scheduler-do-not-resync-hw-vsync-on-a-powered-off-display.patch` | `frameworks/native` | Avoids re-enabling hardware VSYNC confirmation while the panel is powered off. |
+| `frameworks_native/0002-SurfaceFlinger-do-not-mode-set-a-powered-off-display.patch` | `frameworks/native` | Drops mode-set requests when `!display->isPoweredOn()` to prevent MTK composer's ~143/s screen-off VSYNC storm. |
+| `frameworks_native/0003-OutputLayer-force-client-composition-for-non-protected-HDR.patch` | `frameworks/native` | Routes non-protected HLG/PQ10 layers to RenderEngine (GPU) while keeping UI, SDR video, and protected DRM content on HWC/MML, avoiding MTK `mmlpq` SDR-mode black frames. |
+| `frameworks_opt_telephony/0001-UiccPort-set-isEs10-for-ISD-R-logical-channel-APDUs.patch` | `frameworks/opt/telephony` | Marks ISD-R logical channel APDUs (`A0000005591010*`) with `isEs10` and injects MEP-A1 `targetPort` tag `0x82` for eSIM profile operations. |
+| `hardware_mediatek/0002-usb-gadget-do-not-link-nonexistent-mass_storage-on-mtp.patch` | `hardware/mediatek` | Stops MTK USB Gadget HAL from linking nonexistent `mass_storage.0` ConfigFS function during MTP activation. |
+| `packages_apps_Settings/0001-settings-subscription-network-selection.patch` | `packages/apps/Settings` | Uses per-`subId` CarrierConfig in `isTdscdmaSupported()` and selects `NETWORK_MODE_LTE_GSM_WCDMA` on GSM SIMs so `mtkfusionrild` accepts user network mode writes cleanly. |
+| `packages_apps_Settings/0002-FingerprintEnrollEnrolling-keep-skip-button-off-low-udfps.patch` | `packages/apps/Settings` | Keeps the GLIF Expressive footer skip button start-aligned and clear of `degas`'s low-positioned optical UDFPS sensor during enrollment. |
