@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Android Open Source Project
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Tetherable USB NCM interfaces (replaces ROM-specific vendor/lineage NcmTetheringOverlay). -->
+    <string-array translatable="false" name="config_tether_ncm_regexs">
+        <item>ncm\\d</item>
+    </string-array>
+
+    <!-- Tetherable USB RNDIS/generic interfaces. -->
+    <string-array translatable="false" name="config_tether_usb_regexs">
+        <item>usb\\d</item>
+        <item>rndis\\d</item>
+    </string-array>
+
+    <!-- Tetherable Wi-Fi SoftAP interfaces including MTK bridged dual-band SoftAP (ap_br_ap\d). -->
+    <string-array translatable="false" name="config_tether_wifi_regexs">
+        <item>softap\\d</item>
+        <item>ap\\d</item>
+        <item>ap_br_ap\\d</item>
+    </string-array>
+
+    <!-- USB function enabled when TETHERING_USB is requested: 0 = RNDIS, 1 = NCM. -->
+    <integer name="config_tether_usb_functions">1</integer>
+</resources>

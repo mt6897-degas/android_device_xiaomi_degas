@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Hold 120 Hz while the interactive UDFPS overlay or active AOD scan is running
+         (paired with 0005-udfps-idle-aod-refresh-rate.patch / UdfpsRefreshRateController).
+         ONLY include when TARGET_USES_UDFPS_REFRESH_RATE_PATCH := true. -->
+    <integer name="config_udfpsRefreshRate">120</integer>
+</resources>

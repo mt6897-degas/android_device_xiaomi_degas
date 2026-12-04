@@ -4,16 +4,21 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- the padding on the top of the statusbar (usually 0) -->
+    <!-- Mirror corner content padding directly in SystemUI so ROM product SystemUI overlays
+         cannot bypass @*android:dimen/rounded_corner_content_padding. -->
+    <dimen name="rounded_corner_content_padding">69px</dimen>
+
+    <!-- Top padding for the status bar. -->
     <dimen name="status_bar_padding_top">14px</dimen>
 
-    <dimen name="keyguard_indication_margin_bottom">8dp</dimen>
+    <!-- Keep bottom indication safely below degas's low FOD (y=2549/2712) while leaving
+         headroom above the bottom edge at peak downward AOD burn-in shift (14dp - 8dp = 6dp). -->
+    <dimen name="keyguard_indication_margin_bottom">14dp</dimen>
+    <dimen name="default_burn_in_prevention_offset">8dp</dimen>
 
-    <!-- Location on the screen of the center of the physical power button. This is a reasonable
-    default that should be overridden by device-specific overlays. -->
+    <!-- Center Y coordinate of the physical power button on the 2712px-tall display. -->
     <dimen name="physical_power_button_center_screen_location_y">1175px</dimen>
 
-    <!-- Microns/ums (1000 um = 1mm) per pixel for the given device. If unspecified, UI that
-         relies on this value will not be sized correctly. -->
+    <!-- Exact physical pixel pitch verified from n12a panel ext_params: 69540 um / 1220 px = 57.0 um/px. -->
     <item name="pixel_pitch" format="float" type="dimen">57.0</item>
 </resources>

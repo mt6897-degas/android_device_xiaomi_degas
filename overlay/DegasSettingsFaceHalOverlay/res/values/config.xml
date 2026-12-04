@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Xiaomi AIDL v3 mifaced owns the front camera during face enrollment and renders to
+         the preview Surface passed via enrollWithContext (640x480 verified front camera YUV).
+         Include ONLY when TARGET_PROVIDES_FACE_UNLOCK_HAL := true (LineageOS 24.0, EvoX A17);
+         OMIT on software FaceUnlock ROMs (PixelOS 17, Halcyon 17, AxionOS 2.9). -->
+    <bool name="config_face_enroll_hal_owns_camera">true</bool>
+    <integer name="face_preview_width">640</integer>
+    <integer name="face_preview_height">480</integer>
+</resources>
