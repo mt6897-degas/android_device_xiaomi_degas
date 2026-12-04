@@ -29,6 +29,9 @@ class BootCompletedReceiver : BroadcastReceiver() {
 
     private fun onBootCompleted(context: Context) {
         ImsHealService.startService(context)
+        TouchGestureService.startService(context)
+        AodService.startService(context)
+        ThermalService.onBootCompleted(context)
     }
 
     private fun onLockedBootCompleted(context: Context) {
@@ -37,15 +40,17 @@ class BootCompletedReceiver : BroadcastReceiver() {
         ThermalService.startService(context)
         TouchGestureService.startService(context)
 
-        context.getSystemService(DisplayManager::class.java)?.overrideHdrTypes(
-            Display.DEFAULT_DISPLAY,
-            intArrayOf(
-                HdrCapabilities.HDR_TYPE_DOLBY_VISION,
-                HdrCapabilities.HDR_TYPE_HDR10,
-                HdrCapabilities.HDR_TYPE_HLG,
-                HdrCapabilities.HDR_TYPE_HDR10_PLUS,
-            ),
-        )
+        runCatching {
+            context.getSystemService(DisplayManager::class.java)?.overrideHdrTypes(
+                Display.DEFAULT_DISPLAY,
+                intArrayOf(
+                    HdrCapabilities.HDR_TYPE_DOLBY_VISION,
+                    HdrCapabilities.HDR_TYPE_HDR10,
+                    HdrCapabilities.HDR_TYPE_HLG,
+                    HdrCapabilities.HDR_TYPE_HDR10_PLUS,
+                ),
+            )
+        }.onFailure { e -> Log.w(TAG, "overrideHdrTypes failed", e) }
     }
 
     companion object {

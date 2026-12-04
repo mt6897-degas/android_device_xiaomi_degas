@@ -33,17 +33,27 @@ object TouchFeatureWrapper {
     const val MODE_TOUCH_UP_THRESHOLD = 2
     const val MODE_TOUCH_TOLERANCE = 3
     const val MODE_TOUCH_EDGE_FILTER = 7
+    /**
+     * Mode 9 is intercepted by THP userspace (libtouchreport.so) when active,
+     * but rejected with -EINVAL by xiaomi_touch_common.ko otherwise.
+     */
     const val MODE_TOUCH_REPORT_RATE = 9
     const val MODE_TOUCH_FOD_ENABLE = 10
     const val MODE_TOUCH_DOUBLETAP = 14
+    /**
+     * Goodix direct report-rate switch mode (0xca), dispatched via mode >= 31 in
+     * xiaomi_touch_common.ko to goodix_core_rothko.ko brl_switch_report_rate().
+     */
+    const val MODE_TOUCH_GOODIX_REPORT_RATE = 202
 
     @Volatile private var service: IBinder? = null
 
-    private val deathRecipient =
-        IBinder.DeathRecipient {
-            if (DEBUG) Log.d(TAG, "serviceDied")
+    @Synchronized
+    private fun clearIfSame(stale: IBinder) {
+        if (service === stale) {
             service = null
         }
+    }
 
     @Synchronized
     private fun getService(): IBinder? =
@@ -57,14 +67,36 @@ object TouchFeatureWrapper {
                             null
                         }
                         ?: return@runCatching null
-                Binder.allowBlocking(rawBinder).apply { linkToDeath(deathRecipient, 0) }
+                val binder = Binder.allowBlocking(rawBinder)
+                binder.linkToDeath(
+                    IBinder.DeathRecipient {
+                        if (DEBUG) Log.d(TAG, "serviceDied")
+                        clearIfSame(binder)
+                    },
+                    0,
+                )
+                binder
             }
                 .onSuccess { service = it }
                 .onFailure { e -> Log.e(TAG, "getService failed!", e) }
                 .getOrNull()
 
-    fun setModeValue(touchId: Int, mode: Int, value: Int): Boolean =
-        transact(TRANSACTION_SET_MODE_VALUE, touchId, mode, value) != null
+    /**
+     * Sends setModeValue and returns the signed HAL status code, or null on
+     * binder transport failure. ITouchFeature returns AStatus_newOk() with
+     * signed int32 rc in the reply parcel (0 = ok, < 0 = error).
+     */
+    fun setModeValueStatus(touchId: Int, mode: Int, value: Int): Int? =
+        transact(TRANSACTION_SET_MODE_VALUE, touchId, mode, value)
+
+    fun setModeValue(touchId: Int, mode: Int, value: Int): Boolean {
+        val rc = setModeValueStatus(touchId, mode, value)
+        if (rc == null || rc < 0) {
+            Log.w(TAG, "setModeValue(id=$touchId, mode=$mode, val=$value) failed rc=$rc")
+            return false
+        }
+        return true
+    }
 
     fun getModeCurValue(touchId: Int, mode: Int): Int? =
         transact(TRANSACTION_GET_MODE_CUR_VALUE, touchId, mode)
@@ -81,10 +113,15 @@ object TouchFeatureWrapper {
     fun modeReset(touchId: Int, mode: Int): Boolean {
         // xiaomi_touch_reset_mode(0) loops across modes 0..30 and wipes FOD, DT2W, and report rate.
         if (mode == MODE_TOUCH_GAME_MODE) {
-            Log.w(TAG, "Refusing modeReset on MODE_TOUCH_GAME_MODE")
+            Log.w(TAG, "Refusing modeReset on game mode 0")
             return false
         }
-        return transact(TRANSACTION_MODE_RESET, touchId, mode) != null
+        val rc = transact(TRANSACTION_MODE_RESET, touchId, mode)
+        if (rc == null || rc < 0) {
+            Log.w(TAG, "modeReset(id=$touchId, mode=$mode) failed rc=$rc")
+            return false
+        }
+        return true
     }
 
     private fun transact(code: Int, vararg args: Int): Int? {
@@ -104,10 +141,10 @@ object TouchFeatureWrapper {
                 return null
             }
             reply.readException()
-            reply.readInt()
+            if (reply.dataAvail() >= 4) reply.readInt() else 0
         } catch (e: DeadObjectException) {
             Log.w(TAG, "touchfeature service died during transact $code", e)
-            service = null
+            clearIfSame(binder)
             null
         } catch (e: Exception) {
             Log.e(TAG, "transact $code failed!", e)
